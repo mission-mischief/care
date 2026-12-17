@@ -1,0 +1,24 @@
+name: Refresh Senior Centers
+
+on:
+  schedule:
+    - cron: '0 6 1 * *'  # 6AM UTC, 1st of every month (staggered from other repos)
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install
+      - run: node scripts/fetch-seniors.js
+      - name: Commit updated data
+        run: |
+          git config user.name "missionmischief-bot"
+          git config user.email "bot@missionmischief.online"
+          git add data/
+          git diff --staged --quiet || git commit -m "chore: monthly senior centers refresh $(date +'%Y-%m-%d')"
+          git push

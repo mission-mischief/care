@@ -1,0 +1,11 @@
+{
+  "name": "missionmischief-seniors",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "fetch": "node scripts/fetch-seniors.js"
+  },
+  "dependencies": {
+    "node-fetch": "^3.3.2"
+  }
+}
