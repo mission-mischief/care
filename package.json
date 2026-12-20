@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "fetch": "node scripts/fetch-seniors.js"
+    "fetch": "node scripts/fetch-seniors.js",
+    "clean": "node scripts/cleanup.js --full",
+    "build": "node scripts/fetch-seniors.js && node scripts/cleanup.js --full"
   },
   "dependencies": {
     "node-fetch": "^3.3.2"
