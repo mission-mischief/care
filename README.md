@@ -71,6 +71,11 @@ The GitHub Action runs monthly on the 1st at 6AM UTC — fetch + clean + commit.
 - Licensed under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/)
 - Queried via the [Overpass API](https://overpass-api.de/)
 
+**US ZIP Code Data**
+- Provided by [SimpleMaps](https://simplemaps.com/data/us-zips)
+- Used for geo-based state correction and city fill during cleanup
+- Licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
+
 ## License
 
 MIT © 2026 [Loyal9 LLC](https://loyal9.com)
