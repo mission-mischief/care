@@ -2,4 +2,3 @@
 node_modules/
 data/checkpoint.json
 data/seniors.sample.json
-data/uszips.csv
