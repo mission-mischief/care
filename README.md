@@ -1,13 +1,16 @@
-# Mission Mischief — Senior & Children's Care Locator
+# Mission Mischief — Senior Care Locator
 
-A community data project that aggregates senior centers and children's hospitals across the United States into a single, clean JSON dataset. Built for use in [Mission Mischief](https://missionmischief.online), a community discovery game that connects players with real local resources.
+A community data project that aggregates senior care facilities across the United States into a single, clean JSON dataset. Built for use in [Mission Mischief](https://missionmischief.online), a community discovery game that connects players with real local resources.
 
 ## What it does
 
-The fetch script queries public data sources to build `data/seniors.json` — a deduplicated, geo-tagged list of:
+The fetch script queries OpenStreetMap to build `data/seniors.json` — a deduplicated, geo-tagged list of senior care facilities including:
 
-- **Senior centers** — social facilities and community centres tagged for seniors
-- **Children's hospitals** — pediatric hospitals across the US
+- **Nursing homes**
+- **Assisted living facilities**
+- **Hospices**
+- **Retirement homes**
+- **Senior centers**
 
 ## Usage
 
@@ -15,7 +18,7 @@ The fetch script queries public data sources to build `data/seniors.json` — a 
 npm run fetch
 ```
 
-Output is written to `data/seniors.json`.
+Output is written to `data/seniors.json`. The script runs state by state and saves a checkpoint so it can resume if interrupted.
 
 ## Data Sources
 
