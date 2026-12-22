@@ -6,7 +6,7 @@ Senior care facilities across the US — nursing homes, assisted living, hospice
 
 **Live data:** https://mission-mischief.github.io/care/data/seniors.json
 
-**Records:** <!-- RECORD_COUNT_START -->5259<!-- RECORD_COUNT_END -->
+**Records:** <!-- RECORD_COUNT_START -->7961<!-- RECORD_COUNT_END -->
 
 ---
 
