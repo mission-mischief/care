@@ -135,8 +135,6 @@ async function main() {
 
   for (let i = 0; i < STATE_BBOXES.length; i++) {
     const [stateCode, bbox] = STATE_BBOXES[i];
-    if (doneSet.has(stateCode)) continue;
-
     process.stdout.write(`[${i + 1}/${STATE_BBOXES.length}] ${stateCode}... `);
     try {
       const json = await queryOverpass(buildQuery(bbox), stateCode);
