@@ -2,12 +2,13 @@ name: Refresh Senior Centers
 
 on:
   schedule:
-    - cron: '0 6 1 * *'  # 6AM UTC, 1st of every month (staggered from other repos)
+    - cron: '0 6 1 * *'
   workflow_dispatch:
 
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,10 +17,22 @@ jobs:
       - run: npm install
       - run: node scripts/fetch-seniors.js
       - run: node scripts/cleanup.js --full
+      - name: Validate record count
+        run: |
+          COUNT=$(node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('./data/seniors.json','utf8'));console.log(d.length)")
+          echo "Record count: $COUNT"
+          if [ "$COUNT" -lt 4000 ]; then
+            echo "ERROR: Only $COUNT records — expected at least 4,000. Aborting."
+            exit 1
+          fi
+      - name: Update README count
+        run: |
+          COUNT=$(node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('./data/seniors.json','utf8'));console.log(d.length)")
+          sed -i "s/<!-- RECORD_COUNT_START -->.*<!-- RECORD_COUNT_END -->/<!-- RECORD_COUNT_START -->${COUNT}<!-- RECORD_COUNT_END -->/" README.md
       - name: Commit updated data
         run: |
-          git config user.name "missionmischief-bot"
-          git config user.email "bot@missionmischief.online"
-          git add data/
-          git diff --staged --quiet || git commit -m "chore: monthly senior centers refresh $(date +'%Y-%m-%d')"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/seniors.json README.md
+          git diff --staged --quiet || git commit -m "chore: monthly senior centers refresh $(date -u +%Y-%m-%d)"
           git push

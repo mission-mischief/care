@@ -1,5 +1,5 @@
 import fetch from 'node-fetch';
-import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'fs';
+import { writeFileSync, mkdirSync } from 'fs';
 
 const OVERPASS_MIRRORS = [
   'https://overpass.kumi.systems/api/interpreter',
@@ -61,8 +61,6 @@ const STATE_BBOXES = [
   ['PR',[17.9,-65.1,18.6,-64.5]],
 ];
 
-const CHECKPOINT = 'data/checkpoint.json';
-
 function buildQuery(bbox) {
   const b = bbox.join(',');
   return `[out:json][timeout:60];
@@ -104,33 +102,35 @@ function slugify(str) {
   return (str || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 }
 
-async function queryOverpass(query) {
-  for (const mirror of OVERPASS_MIRRORS) {
-    try {
-      const res = await fetch(mirror, {
-        method: 'POST',
-        body: query,
-        headers: { 'Content-Type': 'text/plain' },
-      });
-      const ct = res.headers.get('content-type') || '';
-      if (res.ok && ct.includes('json')) return res.json();
-    } catch { /* try next */ }
+async function queryOverpass(query, state) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) {
+      console.log(`  Retry ${attempt} for ${state} after 15s...`);
+      await sleep(15000);
+    }
+    for (const mirror of OVERPASS_MIRRORS) {
+      try {
+        const res = await fetch(mirror, {
+          method: 'POST',
+          body: query,
+          headers: { 'Content-Type': 'text/plain' },
+        });
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('json')) return res.json();
+        console.log(`  ${mirror} failed: HTTP ${res.status}`);
+      } catch (e) {
+        console.log(`  ${mirror} failed: ${e.message}`);
+      }
+    }
   }
-  throw new Error('All Overpass mirrors failed');
+  throw new Error('All Overpass mirrors failed after 3 attempts');
 }
 
 async function main() {
   mkdirSync('data', { recursive: true });
 
-  let checkpoint = { done: [], locations: [] };
-  if (existsSync(CHECKPOINT)) {
-    checkpoint = JSON.parse(readFileSync(CHECKPOINT, 'utf8'));
-    console.log(`Resuming — ${checkpoint.done.length} states done, ${checkpoint.locations.length} locations so far`);
-  }
-
-  const doneSet = new Set(checkpoint.done);
-  const seen = new Set(checkpoint.locations.map(l => l.id));
-  const locations = checkpoint.locations;
+  const seen = new Set();
+  const locations = [];
   const today = new Date().toISOString().slice(0, 10);
 
   for (let i = 0; i < STATE_BBOXES.length; i++) {
@@ -139,7 +139,7 @@ async function main() {
 
     process.stdout.write(`[${i + 1}/${STATE_BBOXES.length}] ${stateCode}... `);
     try {
-      const json = await queryOverpass(buildQuery(bbox));
+      const json = await queryOverpass(buildQuery(bbox), stateCode);
       let added = 0;
       for (const el of json.elements) {
         const tags = el.tags || {};
@@ -158,8 +158,8 @@ async function main() {
         locations.push({
           id,
           name: tags.name,
-          type: typeFromTags(tags),
-          source: 'osm',
+          type: 'care',
+          subtype: typeFromTags(tags),
           address: tags['addr:street']
             ? `${tags['addr:housenumber'] || ''} ${tags['addr:street']}`.trim()
             : null,
@@ -170,6 +170,8 @@ async function main() {
           lng,
           phone: tags.phone || tags['contact:phone'] || null,
           website: tags.website || tags['contact:website'] || null,
+          hasEvents: false,
+          osmId: `${el.type}/${el.id}`,
           lastUpdated: today,
         });
       }
@@ -177,10 +179,6 @@ async function main() {
     } catch (e) {
       console.log(`FAILED — ${e.message}`);
     }
-
-    checkpoint.done.push(stateCode);
-    checkpoint.locations = locations;
-    writeFileSync(CHECKPOINT, JSON.stringify(checkpoint));
 
     if (i < STATE_BBOXES.length - 1) await sleep(10000);
   }
