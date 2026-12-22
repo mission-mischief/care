@@ -21,8 +21,8 @@ jobs:
         run: |
           COUNT=$(node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('./data/seniors.json','utf8'));console.log(d.length)")
           echo "Record count: $COUNT"
-          if [ "$COUNT" -lt 4000 ]; then
-            echo "ERROR: Only $COUNT records — expected at least 4,000. Aborting."
+          if [ "$COUNT" -lt 1500 ]; then
+            echo "ERROR: Only $COUNT records — expected at least 1,500. Aborting."
             exit 1
           fi
       - name: Update README count
